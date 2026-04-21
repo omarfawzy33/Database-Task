@@ -22,9 +22,9 @@ let pool;
 async function connectDb() {
   // Step 1: connect without picking a database (so we can CREATE DATABASE)
   const connection = await mysql.createConnection({
-    host: '127.0.0.1',
+    host: 'localhost',
     user: 'root',
-    password: '' // TODO: change to your MySQL root password
+    password: '1234' // TODO: change to your MySQL root password
   });
 
   await connection.query('CREATE DATABASE IF NOT EXISTS mycvproject');
@@ -32,9 +32,9 @@ async function connectDb() {
 
   // Step 2: pool for the lab database — all SQL goes through pool.query()
   pool = mysql.createPool({
-    host: '127.0.0.1',
+    host: 'localhost',
     user: 'root',
-    password: '', // keep in sync with the connection above
+    password: '1234', // keep in sync with the connection above
     database: 'mycvproject'
   });
 

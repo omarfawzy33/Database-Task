@@ -81,16 +81,89 @@ console.log(`  Updated ${updateResult.affectedRows} person(s) email(s).`);
 
 
 // ======================================== TASK =============================================================
-// 1- Show persons who are enrolled in more than 2 courses, display their full name and course count
+// 6-  Show persons who are enrolled in more than 2 courses, display their full name and course count
 
-// 2- list each distinct country and the number of persons in it, only show countries with more than 2 persons
- 
-// 3- Update the email of all persons who have at least one project, set it to their firstName + lastName + '@company.com
+console.log('\n Query 6: Person with more than 2 courses');
 
-// 4- Delete all courses that belong to persons from a specific country
+const [peosonCourse] = await pool.query( `
+  select p.fName,p.lName, count(c.idcourse) as countC 
+  from person p
+  inner join course c on c.person_idperson = p.idperson 
+  group by p.idperson 
+  having countC > 2 
+  order by countC desc 
+`);
+peosonCourse.forEach(row =>
+    console.log(`  ${row.fName} ${row.lName} → ${row.courseCount} course(s)`)
+  );
 
-// 5- Show each country and the average number of languages spoken by persons from that country, only show countries where the average is more than 1
+// 7-list each distinct country and the number of persons in it, only show countries with more than 2 persons
 
+console.log('\n Query 7: country with more than 2 person');
+
+const [countryPerson] = await pool.query(`
+  select country , count(idperson) as perid 
+  from person 
+  group by country 
+  having perid > 2 
+`);
+if (countryPerson.length > 0) {
+  countryPerson.forEach(t =>
+    console.log(`  ${t.country} — ${t.perid} person(s)`)
+  );
+} else {
+  console.log('  No data yet.');
+}
+
+
+
+// 8- Update the email of all persons who have at least one project, set it to their firstName + lastName + '@company.com
+
+console.log('\n Query 8: update the email');
+const [updateEmail] = await pool.query(`
+  update person 
+  set email = concat(fName, lName, '@company.com') 
+  where idperson in (
+   select distinct person_idperson 
+   from project
+  );
+`);
+if (updateEmail.length > 0) {
+  updateEmail.forEach(t =>
+    console.log(`  Updated ${updateEmail.affectedRows} person(s) email(s).`)
+  );
+} else {
+  console.log('  No data yet.');
+}
+
+
+// 9- Delete all courses that belong to persons from a specific country
+
+console.log('\n Query 9: Delete courses');
+const [deleteCourse] = await pool.query(`
+  delete from course
+  where person_idperson in (
+    select idperson 
+    from person
+    where country = 'Egypt'
+  );
+`);
+
+// 10- Show each country and the average number of languages spoken by persons from that country, only show countries where the average is more than 1
+
+console.log('\n Query 10: Country and average number of languages');
+const [countryAndAvg] = await pool.query(`
+  select p.country , avg(lang.languageCount) as avgLang
+  from person p
+  join(
+	  select person_idperson, count(idlanguage) as languageCount
+    from language
+    group by person_idperson
+  ) lang on lang.person_idperson = p.idperson
+  group by p.country
+  having avglang > 1
+`);
+console.log(countryAndAvg);
 
   await pool.end();
 }
